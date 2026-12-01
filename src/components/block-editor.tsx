@@ -159,14 +159,6 @@ export function BlockEditor({
         />
       </label>
       <DayCountEditor block={block} onChange={change} />
-      <details className="editor-notes">
-        <summary>Note del blocco</summary>
-        <NoteFields
-          label="Note del blocco"
-          value={block.notes ?? emptyNotes()}
-          onChange={(notes) => change({ ...block, notes })}
-        />
-      </details>
       {Boolean(block.accessories?.length) && (
         <details className="editor-notes" open>
           <summary>Attività accessorie · senza giornata assegnata</summary>
@@ -222,27 +214,6 @@ export function BlockEditor({
           Aggiungi esercizio
         </Button>
       </div>
-      <details className="editor-notes">
-        <summary>Note della giornata</summary>
-        <NoteFields
-          label={`Giorno ${day}`}
-          value={block.dayNotes?.[day] ?? emptyNotes()}
-          onChange={(notes) =>
-            change({
-              ...block,
-              dayNotes: {
-                ...(block.dayNotes ?? {
-                  A: emptyNotes(),
-                  B: emptyNotes(),
-                  C: emptyNotes(),
-                  D: emptyNotes(),
-                }),
-                [day]: notes,
-              },
-            })
-          }
-        />
-      </details>
       {(block.plan[day] ?? []).map((e, i) => {
         const targets = exerciseSeriesTargets(e);
         const commonReps = targets.every((t) => t.reps === targets[0]?.reps)

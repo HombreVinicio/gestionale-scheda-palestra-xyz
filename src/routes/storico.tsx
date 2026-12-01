@@ -69,8 +69,6 @@ function TrainingHistory() {
             Volume {volume(selected).toLocaleString("it-IT")} kg
           </span>
         </div>
-        <PlanNotes {...snapshot?.blockNotes} />
-        <PlanNotes {...snapshot?.dayNotes} />
         {(snapshot?.exercises ?? []).map((e) => {
           // Closed sessions retain their recorded prescription exactly, including legacy imports.
           const targets = selected.closedAt ? e.seriesTargets : exerciseSeriesTargets(e);
@@ -179,7 +177,6 @@ function TrainingHistory() {
       </div>
       {showPlan && block && (
         <section className="mb-7">
-          <PlanNotes {...block.notes} />
           {block.accessories?.length ? (
             <details className="editor-notes">
               <summary>Attività accessorie</summary>
@@ -212,7 +209,6 @@ function TrainingHistory() {
               </Button>
             ))}
           </div>
-          <PlanNotes {...block.dayNotes?.[planDay]} />
           {(block.plan[planDay] ?? []).map((e) => (
             <div className="exercise-preview" key={e.id}>
               <div>

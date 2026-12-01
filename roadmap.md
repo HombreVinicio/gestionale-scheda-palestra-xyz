@@ -1,4 +1,5 @@
 # App allenamenti
+- [x] Togliere le note generali di blocco e giornata da tutte le schermate; note per esercizio e per serie conservate, backup e dati esistenti invariati.
 - [x] Modifica blocco attivo: correzione delle singole serie con giornate e Salva blocco sempre visibili; verificati salvataggio, riapertura e nuova sessione senza alterare quelle esistenti.
 - [x] Controllo esteso delle prescrizioni: riepiloghi e sessioni nuove corretti; verificati scheda, chiusura, storico e backup con conferma, senza alterare sessioni già concluse.
 - [x] Correggere i range ripetuti nelle serie importate e rendere ogni prescrizione modificabile; verificati PDF reale, salvataggio, allenamento, telefono e computer.

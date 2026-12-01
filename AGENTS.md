@@ -47,3 +47,4 @@ use the editor.
 - Use pure day-count transitions and explicit confirmation for removal; draft edits must not mutate persisted sessions.
 - Keep exercise expansion local to each workout exercise and derive completion from saved set results; reopening reveals every set without changing recorded data.
 - Resolve and edit per-set prescriptions and active-plan summaries through the browser-safe prescription module; capture resolved targets only for newly started or explicitly closed sessions, leaving already closed sessions and archived plans unchanged.
+- Keep notes visible and editable at exercise and series level only; block and day note fields stay in the schema, backups and session snapshots so older data keeps parsing unchanged.

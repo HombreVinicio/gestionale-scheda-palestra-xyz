@@ -44,6 +44,39 @@ it("modifica ogni serie anche per esercizi senza metadati individuali e non perm
   expect(validBlock(latest)).toBe(true);
 });
 
+it("mantiene le note per esercizio e serie senza campi per note generali", () => {
+  const source = initialState().blocks[0];
+  if (!source) throw new Error("Blocco mancante");
+  let latest: Block = {
+    ...source,
+    dayOrder: ["A"],
+    plan: {
+      ...source.plan,
+      A: [{ id: "test", name: "Prova", sets: 2, reps: "10", note: "Presa larga", muscle: "" }],
+    },
+  };
+  function Editor() {
+    const [block, setBlock] = useState(latest);
+    return (
+      <BlockEditor
+        block={block}
+        onChange={(next) => {
+          latest = next;
+          setBlock(next);
+        }}
+      />
+    );
+  }
+  render(<Editor />);
+  expect(screen.queryByText("Note del blocco")).toBeNull();
+  expect(screen.queryByText("Note della giornata")).toBeNull();
+  expect(screen.queryByLabelText("Note del blocco, coach")).toBeNull();
+  const coach = screen.getByLabelText("Prova, coach") as HTMLTextAreaElement;
+  expect(coach.value).toBe("Presa larga");
+  fireEvent.change(coach, { target: { value: "Gomiti stretti" } });
+  expect(latest.plan.A[0]?.note).toBe("Gomiti stretti");
+});
+
 it("corregge le serie del blocco attivo senza cambiare la sessione in corso e le conserva nel backup", () => {
   const state = initialState();
   const active = state.blocks[0];

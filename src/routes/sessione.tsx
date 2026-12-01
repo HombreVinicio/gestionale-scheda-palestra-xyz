@@ -7,7 +7,6 @@ import { ConfirmModal } from "@/components/confirm-modal";
 import { useTraining } from "@/components/training-provider";
 import { closeSession, previousCompletedSession, sessionSnapshot, supersetClass
 } from "@/lib/training";
-import { PlanNotes } from "@/components/plan-notes";
 import { WorkoutExercise } from "@/components/workout-exercise";
 export const Route = createFileRoute("/sessione")({
   head: () => ({
@@ -96,8 +95,6 @@ function Workout() {
           {saveError ? "Salvataggio non riuscito" : "Salvato sul dispositivo"}
         </span>
       </div>
-      <PlanNotes {...snapshot.blockNotes} />
-      <PlanNotes {...snapshot.dayNotes} />
       {block.pendingNotes?.length ? (
         <p className="notice">
           {block.pendingNotes.length} indicazioni da verificare nella{" "}
