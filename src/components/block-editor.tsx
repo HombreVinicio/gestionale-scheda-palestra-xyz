@@ -108,6 +108,7 @@ export function BlockEditor({
   const [chosenDay, setDay] = useState<Day>("A");
   const order = blockDays(block);
   const day = order.includes(chosenDay) ? chosenDay : (order[0] ?? "A");
+  const issues = blockValidationIssues(block);
   const position = useRef<number | null>(null);
   const change = (next: Block) => {
     position.current = window.scrollY;
@@ -201,10 +202,27 @@ export function BlockEditor({
               aria-pressed={day === d}
               onClick={() => setDay(d)}
             >
-              Giorno {d}
+              Giorno {d}{issues.some((issue) => issue.day === d) ? " · !" : ""}
             </Button>
           ))}
         </div>
+        {issues.length > 0 && (
+          <details className="validation-details">
+            <summary className="error-message">Salvataggio bloccato · {issues.length} {issues.length === 1 ? "campo da completare" : "campi da completare"}</summary>
+            <ul>
+              {issues.map((issue, index) => (
+                <li key={index}>
+                  {issue.day ? (
+                    <Button variant="ghost" className="validation-link" onClick={() => {
+                      setDay(issue.day ?? "A");
+                      requestAnimationFrame(() => document.getElementById(issue.exerciseId ? `exercise-${issue.exerciseId}` : "block-name")?.scrollIntoView({ block: "center" }));
+                    }}>{issue.message}</Button>
+                  ) : issue.message}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
         {fixedActions}
       </div>
       <div className="section-heading">
@@ -223,6 +241,7 @@ export function BlockEditor({
           <section
             className={`edit-exercise ${supersetClass(block.plan[day] ?? [], i)}`}
             key={e.id}
+            id={`exercise-${e.id}`}
           >
             <div className="edit-header">
               <span className="exercise-day-label">
@@ -389,17 +408,6 @@ export function BlockEditor({
                 <h3>Serie {j + 1}</h3>
                 <div className="note-fields">
                   <label>
-                    <span className="field-label">Ruolo</span>
-                    <input
-                      className="field-input"
-                      aria-label={`${e.name}, serie ${j + 1}, ruolo`}
-                      value={target.role}
-                      onChange={(event) =>
-                        edit(e.id, changeExerciseSeries(e, j, { role: event.target.value }))
-                      }
-                    />
-                  </label>
-                  <label>
                     <span className="field-label">Ripetizioni previste</span>
                     <input
                       className="field-input"
@@ -437,12 +445,23 @@ export function BlockEditor({
   );
 }
 export function validBlock(block: Block) {
-  return (
-    Boolean(block.name.trim()) &&
-    blockDays(block).every(
-      (d) =>
-        (block.plan[d] ?? []).length > 0 &&
-        (block.plan[d] ?? []).every((e) => e.name.trim() && validExercisePrescription(e)),
-    )
-  );
+  return blockValidationIssues(block).length === 0;
+}
+export function blockValidationIssues(block: Block) {
+  const issues: { day?: Day; exerciseId?: string; message: string }[] = [];
+  if (!block.name.trim()) issues.push({ message: "Nome del blocco mancante" });
+  for (const day of blockDays(block)) {
+    const exercises = block.plan[day] ?? [];
+    if (!exercises.length) issues.push({ day, message: `Giorno ${day}: aggiungi un esercizio oppure rimuovi la giornata` });
+    exercises.forEach((exercise, index) => {
+      const prefix = `Giorno ${day} · ${exercise.name.trim() || `Esercizio ${index + 1}`}`;
+      if (!exercise.name.trim()) issues.push({ day, exerciseId: exercise.id, message: `${prefix}: nome mancante` });
+      if (!Number.isInteger(exercise.sets) || exercise.sets < 1 || exercise.sets > 12)
+        issues.push({ day, exerciseId: exercise.id, message: `${prefix}: indica da 1 a 12 serie` });
+      else exerciseSeriesTargets(exercise).forEach((target, index) => {
+        if (!target.reps.trim()) issues.push({ day, exerciseId: exercise.id, message: `${prefix} · Serie ${index + 1}: ripetizioni mancanti` });
+      });
+    });
+  }
+  return issues;
 }

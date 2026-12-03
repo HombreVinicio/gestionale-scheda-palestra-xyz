@@ -3,7 +3,7 @@ import { initialState, parseBackup, storageKey, type TrainingState } from "@/lib
 
 type Store = {
   state: TrainingState;
-  update: (fn: (s: TrainingState) => TrainingState) => void;
+  update: (fn: (s: TrainingState) => TrainingState) => boolean;
   ready: boolean;
   saveError: string;
   dismissError: () => void;
@@ -30,17 +30,20 @@ export function TrainingProvider({ children }: { children: ReactNode }) {
   }, []);
   const update = (fn: (s: TrainingState) => TrainingState) => {
     const next = fn(stateRef.current);
-    if (next === stateRef.current) return;
+    if (next === stateRef.current) return true;
+    let saved = true;
     try {
       localStorage.setItem(storageKey, JSON.stringify(next));
       setSaveError("");
     } catch {
+      saved = false;
       setSaveError(
         "Salvataggio sul dispositivo non riuscito. Non chiudere la pagina: esporta un backup dalle impostazioni.",
       );
     }
     stateRef.current = next;
     setState(next);
+    return saved;
   };
   return (
     <Context.Provider

@@ -37,7 +37,7 @@ use the editor.
 - Use separate TanStack routes with shared navigation in the root shell; each screen remains directly navigable.
 - Keep the Lovable Start build unchanged and provide a separate client-only Vite configuration for GitHub Pages; static hosting has no server runtime.
 - Generate static route entry files during the dedicated Pages build and override only its root document shell; local output then matches deployment without nesting an SSR document inside the browser mount.
-- Capture an immutable plan snapshot at session start and migrate legacy sessions before editing a block; subsequent edits or deletions must not change recorded history or open sessions.
+- Capture a plan snapshot at session start and migrate legacy sessions before editing; update only the current open session when explicitly selected, preserving results by exercise ID and set index and keeping closed history immutable.
 - Share the block editor across import review and active-plan editing, persisting drafts locally; apply valid drafts explicitly to avoid exposing unfinished prescriptions.
 - Keep import day navigation and actions in one fixed editor dock, reserving scroll space for it; both remain reachable without hiding the final fields.
 - Dynamically load PDF.js and its bundled worker only in upload handlers; retain unrecognized table-row text as pending notes and ignore all text outside tables and never infer ambiguous associations.
@@ -46,5 +46,7 @@ use the editor.
 - Keep active day order explicit and preserve letter identities on removal; legacy blocks default to four days, while session snapshots retain the original cycle and plan.
 - Use pure day-count transitions and explicit confirmation for removal; draft edits must not mutate persisted sessions.
 - Keep exercise expansion local to each workout exercise and derive completion from saved set results; reopening reveals every set without changing recorded data.
-- Resolve and edit per-set prescriptions and active-plan summaries through the browser-safe prescription module; capture resolved targets only for newly started or explicitly closed sessions, leaving already closed sessions and archived plans unchanged.
+- Resolve per-set prescriptions through the browser-safe prescription module at session start, closure, or explicit current-session updates; retain surplus results in storage while rendering and counting only the current snapshot's sets.
+- Derive editor validity and actionable cross-day error messages from one validation function, so a disabled save always identifies the missing fields.
+- Save workout personal notes through a pure transition to the current snapshot, active plan, and matching edit draft; this keeps subsequent workouts consistent without changing closed sessions.
 - Keep notes visible and editable at exercise and series level only; block and day note fields stay in the schema, backups and session snapshots so older data keeps parsing unchanged.

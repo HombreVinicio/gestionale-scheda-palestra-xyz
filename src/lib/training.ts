@@ -378,7 +378,7 @@ export function migrateState(state: TrainingState): TrainingState {
     }),
   };
 }
-export function saveBlock(state: TrainingState, block: Block): TrainingState {
+export function saveBlock(state: TrainingState, block: Block, applyToCurrent = false): TrainingState {
   const previous = state.blocks.find((b) => b.id === block.id);
   if (!previous || previous.archived) return state;
   // Capture legacy sessions before touching the plan, including any open session.
@@ -387,6 +387,34 @@ export function saveBlock(state: TrainingState, block: Block): TrainingState {
   return {
     ...rest,
     blocks: migrated.blocks.map((b) => (b.id === block.id ? structuredClone(block) : b)),
+    sessions: migrated.sessions.map((session) => {
+      if (!applyToCurrent || session.id !== state.currentSessionId || session.closedAt || session.blockId !== block.id || !blockDays(block).includes(session.day)) return session;
+      const snapshot = makeSnapshot(block, session.day);
+      snapshot.exercises = snapshot.exercises.map(resolvedExercisePrescription);
+      const results = { ...session.results };
+      for (const exercise of snapshot.exercises) {
+        const existing = results[exercise.id] ?? [];
+        // Retain removed exercises and surplus sets in backups/history, not in the active view.
+        results[exercise.id] = Array.from({ length: Math.max(existing.length, exercise.sets) }, (_, index) => existing[index] ?? { weight: "", reps: "", done: false });
+      }
+      return { ...session, snapshot, results };
+    }),
+  };
+}
+export function updateWorkoutNote(state: TrainingState, sessionId: string, exerciseId: string, text: string): TrainingState {
+  const session = state.sessions.find((s) => s.id === sessionId);
+  const block = state.blocks.find((b) => b.id === session?.blockId);
+  if (!session || !block || session.closedAt || state.currentSessionId !== sessionId) return state;
+  const snapshot = sessionSnapshot(session, block);
+  if (!snapshot.exercises.some((e) => e.id === exerciseId)) return state;
+  const edit = (exercise: Exercise) => exercise.id === exerciseId ? { ...exercise, personalNote: text } : exercise;
+  const editBlock = (value: Block): Block => ({ ...value, plan: { ...value.plan, [session.day]: (value.plan[session.day] ?? []).map(edit) } });
+  const migrated = migrateState(state);
+  return {
+    ...migrated,
+    blocks: migrated.blocks.map((b) => b.id === block.id ? editBlock(b) : b),
+    ...(state.editorDraft?.mode === "edit" && state.editorDraft.block.id === block.id ? { editorDraft: { ...state.editorDraft, block: editBlock(state.editorDraft.block) } } : {}),
+    sessions: migrated.sessions.map((s) => s.id === sessionId ? { ...s, snapshot: { ...snapshot, exercises: snapshot.exercises.map(edit) } } : s),
   };
 }
 export function discardNewDraft(state: TrainingState): TrainingState {

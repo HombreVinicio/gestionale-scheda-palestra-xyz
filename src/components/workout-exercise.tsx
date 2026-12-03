@@ -11,6 +11,7 @@ type Props = {
   rows: Session["results"][string];
   previous: Session | undefined;
   superset?: string;
+  onNoteChange?: (text: string) => void;
   change: (
     exerciseId: string,
     index: number,
@@ -26,6 +27,7 @@ export function WorkoutExercise({
   previous,
   change,
   superset = "",
+  onNoteChange,
 }: Props) {
   const [showAll, setShowAll] = useState(false);
   const { remaining, complete } = exerciseProgress(rows);
@@ -49,7 +51,7 @@ export function WorkoutExercise({
           <p className="exercise-target">
             {e.sets} serie × {exerciseRepetitionsSummary(e)} ripetizioni
           </p>
-          <PlanNotes coach={e.note} personal={e.personalNote ?? ""} />
+          <PlanNotes coach={e.note} />
           <div className="set-row labels">
             <span>Serie</span>
             <span className="text-center">Peso · kg</span>
@@ -136,6 +138,15 @@ export function WorkoutExercise({
             {remaining} {remaining === 1 ? "serie mancante" : "serie mancanti"}
           </p>
         </>
+      )}
+      {onNoteChange && (
+        <details className="editor-notes workout-notes">
+          <summary>Note esercizio{e.personalNote?.trim() ? " · presenti" : ""}</summary>
+          <label>
+            <span className="field-label">Note personali</span>
+            <textarea className="field-input" rows={3} aria-label={`${e.name}, note personali`} value={e.personalNote ?? ""} onChange={(event) => onNoteChange(event.target.value)} />
+          </label>
+        </details>
       )}
     </section>
   );

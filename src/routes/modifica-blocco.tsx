@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Check } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PageHeading } from "@/components/app-shell";
 import { BlockEditor, validBlock } from "@/components/block-editor";
@@ -24,6 +25,7 @@ export const Route = createFileRoute("/modifica-blocco")({
 function EditBlock() {
   const { state, update, ready, saveError } = useTraining();
   const navigate = useNavigate();
+  const [applyToCurrent, setApplyToCurrent] = useState(true);
   const active = state.blocks.find((b) => b.id === state.activeBlockId);
   if (!ready) return <p className="text-muted">Caricamento scheda…</p>;
   if (!active)
@@ -46,10 +48,12 @@ function EditBlock() {
         Allenamento
       </Link>
       <PageHeading title="Modifica blocco" />
-      <p className="notice">
-        Le modifiche valgono per gli allenamenti successivi. La sessione in corso e quelle concluse
-        conservano la scheda originale.
-      </p>
+      {state.currentSessionId && (
+        <label className="apply-current">
+          <input type="checkbox" checked={applyToCurrent} onChange={(event) => setApplyToCurrent(event.target.checked)} />
+          Aggiorna anche l’allenamento in corso
+        </label>
+      )}
       <BlockEditor
         block={draft}
         onChange={(block) =>
@@ -66,8 +70,8 @@ function EditBlock() {
             <Button
               disabled={!validBlock(draft)}
               onClick={() => {
-                update((s) => saveBlock(s, draft));
-                void navigate({ to: "/" });
+                const saved = update((s) => saveBlock(s, draft, applyToCurrent));
+                if (saved) void navigate({ to: state.currentSessionId && applyToCurrent ? "/sessione" : "/" });
               }}
             >
               <Check />

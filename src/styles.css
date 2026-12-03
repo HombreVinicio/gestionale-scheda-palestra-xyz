@@ -1295,8 +1295,16 @@ select.field-input {
 
 /* Import navigation and confirmation remain available at every scroll position. */
 .import-review {
-  padding-bottom: 180px;
+  padding-bottom: 330px;
 }
+.validation-details { margin-bottom: 12px; }
+.validation-details summary { cursor: pointer; margin-top: 0; }
+.validation-details ul { max-height: 120px; overflow-y: auto; margin-top: 8px; }
+.validation-link { width: 100%; height: auto; min-height: 44px; justify-content: flex-start; text-align: left; white-space: normal; color: var(--destructive); font-size: 13px; }
+.apply-current { display: flex; align-items: center; gap: 12px; margin: 16px 0; font-size: 14px; }
+.apply-current input { width: 22px; height: 22px; accent-color: var(--primary); flex-shrink: 0; }
+.workout-notes { margin-top: 12px; }
+.workout-notes summary { min-height: 44px; padding-block: 10px; }
 .import-dock {
   position: fixed;
   bottom: 16px;

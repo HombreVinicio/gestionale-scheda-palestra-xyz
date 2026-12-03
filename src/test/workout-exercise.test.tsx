@@ -6,6 +6,22 @@ import type { Session } from "@/lib/training";
 
 afterEach(cleanup);
 
+it("permette di scrivere e cancellare note personali senza modificare i risultati", () => {
+  let note = "";
+  const rows = [{ weight: "40", reps: "10", done: false }];
+  function Workout() {
+    const [personalNote, setNote] = useState("");
+    return <WorkoutExercise exercise={{ id: "test", name: "Panca", sets: 1, reps: "10", note: "", muscle: "", personalNote }} index={0} rows={rows} previous={undefined} change={() => {}} onNoteChange={(text) => { note = text; setNote(text); }} />;
+  }
+  render(<Workout />);
+  const input = screen.getByLabelText("Panca, note personali");
+  fireEvent.change(input, { target: { value: "Usa panca 2" } });
+  expect(note).toBe("Usa panca 2");
+  expect(rows).toEqual([{ weight: "40", reps: "10", done: false }]);
+  fireEvent.change(input, { target: { value: "" } });
+  expect(note).toBe("");
+});
+
 it("mantiene modificabile la serie completata finché non si completa tutto l’esercizio", () => {
   function Workout() {
     const [rows, setRows] = useState<Session["results"][string]>([

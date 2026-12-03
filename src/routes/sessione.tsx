@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeading } from "@/components/app-shell";
 import { ConfirmModal } from "@/components/confirm-modal";
 import { useTraining } from "@/components/training-provider";
-import { closeSession, previousCompletedSession, sessionSnapshot, supersetClass
+import { closeSession, previousCompletedSession, sessionSnapshot, supersetClass, updateWorkoutNote
 } from "@/lib/training";
 import { WorkoutExercise } from "@/components/workout-exercise";
 export const Route = createFileRoute("/sessione")({
@@ -44,8 +44,8 @@ function Workout() {
         </Button>
       </div>
     );
-  const all = Object.values(session.results).flat();
   const snapshot = sessionSnapshot(session, block);
+  const all = snapshot.exercises.flatMap((e) => (session.results[e.id] ?? []).slice(0, e.sets));
   const previous = previousCompletedSession(state, session);
   const count = all.filter((s) => s.done).length;
   const change = (
@@ -110,9 +110,10 @@ function Workout() {
           superset={supersetClass(snapshot.exercises, i)}
           exercise={e}
           index={i}
-          rows={session.results[e.id] ?? []}
+           rows={(session.results[e.id] ?? []).slice(0, e.sets)}
           previous={previous}
           change={change}
+           onNoteChange={(text) => update((s) => updateWorkoutNote(s, session.id, e.id, text))}
         />
       ))}
       <div className="sticky-action">

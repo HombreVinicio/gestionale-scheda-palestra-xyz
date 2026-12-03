@@ -1,4 +1,5 @@
 # App allenamenti
+- [x] Motivi del salvataggio bloccato visibili e raggiungibili per giornata/esercizio/serie; modifiche applicabili alla sessione corrente con risultati conservati, campo Ruolo rimosso e note personali apribili e salvate durante l’allenamento. Verificati telefono, desktop e 83 test.
 - [x] Togliere le note generali di blocco e giornata da tutte le schermate; note per esercizio e per serie conservate, backup e dati esistenti invariati.
 - [x] Modifica blocco attivo: correzione delle singole serie con giornate e Salva blocco sempre visibili; verificati salvataggio, riapertura e nuova sessione senza alterare quelle esistenti.
 - [x] Controllo esteso delle prescrizioni: riepiloghi e sessioni nuove corretti; verificati scheda, chiusura, storico e backup con conferma, senza alterare sessioni già concluse.
